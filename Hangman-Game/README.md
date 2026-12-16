@@ -37,11 +37,13 @@ Run the game to open a menu with options to start a game, view instructions, vie
 
 ## Hint
 
-During a game, type `hint` at the letter prompt to receive one clue for that word. The clue gives the first letter (or notes that a one-letter word has one letter); it does not display the full word. Hint requests do not use an attempt, and later requests are declined.
+During a game, type `hint` at the letter prompt to receive a clue. Words up to 5 letters allow 1 hint, words 6-8 letters allow 2, and words longer than 8 letters allow 3. Hints reveal letter positions but not the complete word, do not use an attempt, and further requests are declined after the limit is reached.
 
 ## Gameplay display and score
 
 The game screen shows the title, General Vocabulary category, Standard difficulty, hangman, hidden word, guessed letters, attempts remaining, score, and hint availability. Each correct new letter adds 10 points. The score starts at 0 for each game.
+
+When a game ends, a separate framed victory or defeat screen shows the final hangman art, word, and score.
 
 ## Program structure
 
