@@ -133,7 +133,7 @@ def display_hangman(incorrect_attempts):
 
 
 def display_game_state(
-    secret_word, guessed_letters, incorrect_attempts, score, hint_used,
+    secret_word, guessed_letters, incorrect_attempts, score, hints_used, hint_limit,
     category, difficulty
 ):
     """Display the complete game state with consistent separators."""
@@ -154,21 +154,40 @@ def display_game_state(
 
     print(f"Remaining attempts: {MAX_INCORRECT_ATTEMPTS - incorrect_attempts}")
     print(f"Current score: {score}")
-    if hint_used:
-        print("Hint availability: Used")
+    remaining_hints = hint_limit - hints_used
+    if remaining_hints:
+        print(f"Hint availability: {remaining_hints} remaining (type 'hint')")
     else:
-        print("Hint availability: Available (type 'hint')")
+        print(f"Hint availability: Used ({hints_used}/{hint_limit})")
     print("-" * 42)
 
 
-def get_guess(guessed_letters, hint_used=False):
+def display_end_screen(won, secret_word, incorrect_attempts, score):
+    """Display a framed victory or defeat summary."""
+    if won:
+        title = "YOU WIN!"
+        result_message = f"You guessed the word: {secret_word}"
+    else:
+        title = "GAME OVER"
+        result_message = f"The secret word was: {secret_word}"
+
+    print("\n" + "=" * 42)
+    print(title.center(42))
+    print("=" * 42)
+    display_hangman(incorrect_attempts)
+    print(result_message)
+    print(f"Final score: {score}")
+    print("=" * 42)
+
+
+def get_guess(guessed_letters, hints_used=0, hint_limit=1):
     """Get a new alphabet letter or the player's one hint request."""
     while True:
         guess = input("Guess a letter, or type 'hint': ").strip().lower()
 
         if guess == "hint":
-            if hint_used:
-                print("You have already used your hint for this word.")
+            if hints_used >= hint_limit:
+                print("You have used all available hints for this word.")
                 continue
             return guess
 
@@ -183,11 +202,24 @@ def get_guess(guessed_letters, hint_used=False):
         return guess
 
 
-def give_hint(secret_word):
-    """Return a clue for the current word without returning the full word."""
-    if len(secret_word) > 1:
+def get_hint_limit(secret_word):
+    """Choose one, two, or three hints based on the word length."""
+    if len(secret_word) <= 5:
+        return 1
+    elif len(secret_word) <= 8:
+        return 2
+    else:
+        return 3
+
+
+def give_hint(secret_word, hint_number):
+    """Return a clue for one letter position without returning the full word."""
+    if len(secret_word) == 1:
+        return "The word has only one letter."
+    if hint_number == 1:
         return f"The word begins with '{secret_word[0]}'."
-    return "The word has only one letter."
+    position = hint_number - 1
+    return f"Letter {position + 1} is '{secret_word[position]}'."
 
 
 def calculate_score(current_score, correct_guess):
@@ -207,18 +239,22 @@ def play_game():
 
     guessed_letters = set()
     incorrect_attempts = 0
-    hint_used = False
+    hints_used = 0
+    hint_limit = get_hint_limit(secret_word)
     score = 0
 
     while True:
         display_game_state(
-            secret_word, guessed_letters, incorrect_attempts, score, hint_used,
-            category, difficulty
+            secret_word, guessed_letters, incorrect_attempts, score, hints_used,
+            hint_limit, category, difficulty
         )
-        guess = get_guess(guessed_letters, hint_used)
+        guess = get_guess(guessed_letters, hints_used, hint_limit)
         if guess == "hint":
-            hint_used = True
-            print(f"Hint used: {give_hint(secret_word)}")
+            hints_used += 1
+            print(
+                f"Hint {hints_used}/{hint_limit}: "
+                f"{give_hint(secret_word, hints_used)}"
+            )
             continue
 
         guessed_letters.add(guess)
@@ -232,19 +268,11 @@ def play_game():
             print(f"Good guess: {guess}")
 
         if all(letter in guessed_letters for letter in secret_word):
-            display_game_state(
-                secret_word, guessed_letters, incorrect_attempts, score, hint_used,
-                category, difficulty
-            )
-            print("Congratulations! You guessed the word.")
+            display_end_screen(True, secret_word, incorrect_attempts, score)
             return True
 
         if incorrect_attempts == MAX_INCORRECT_ATTEMPTS:
-            display_game_state(
-                secret_word, guessed_letters, incorrect_attempts, score, hint_used,
-                category, difficulty
-            )
-            print(f"You ran out of attempts. The word was: {secret_word}")
+            display_end_screen(False, secret_word, incorrect_attempts, score)
             return False
 
 
@@ -275,7 +303,8 @@ def show_instructions():
     print("Guess the hidden word one letter at a time.")
     print("Enter one alphabet letter per turn.")
     print("Repeated guesses do not use an attempt.")
-    print("Type 'hint' to get one clue for the current word.")
+    print("Type 'hint' for a clue: one hint for words up to 5 letters,")
+    print("two for 6-8 letters, and three for words longer than 8 letters.")
     print("Incorrect guesses add a part to the hangman.")
     print("Guess every letter before your attempts run out to win.")
 
