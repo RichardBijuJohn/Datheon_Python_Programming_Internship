@@ -1,5 +1,6 @@
 import os
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -30,8 +31,49 @@ FILE_CATEGORIES = {
     ".js": "Code",
 }
 
-CATEGORY_FOLDERS = sorted(set(FILE_CATEGORIES.values()) | {"Others"})
+CATEGORY_FOLDERS = [
+    "Documents",
+    "Images",
+    "Videos",
+    "Archives",
+    "Code",
+    "Others",
+]
 ORGANIZER_FILE = Path(__file__).resolve()
+COLORS = {
+    "success": "32",
+    "error": "31",
+    "warning": "33",
+    "heading": "36",
+}
+
+
+def color_text(text, color_name):
+    """Use ANSI colors only when the current terminal supports them."""
+    supports_color = (
+        sys.stdout.isatty()
+        and "NO_COLOR" not in os.environ
+        and os.environ.get("TERM") != "dumb"
+    )
+    if os.name == "nt":
+        supports_color = supports_color and (
+            os.environ.get("WT_SESSION")
+            or os.environ.get("ANSICON")
+            or os.environ.get("TERM_PROGRAM") == "vscode"
+            or os.environ.get("ConEmuANSI", "").upper() == "ON"
+        )
+
+    if supports_color:
+        return f"\033[{COLORS[color_name]}m{text}\033[0m"
+    return text
+
+
+def print_heading(text, width=64):
+    """Print a centered heading with a consistent separator."""
+    print()
+    print(color_text("=" * width, "heading"))
+    print(color_text(text.center(width), "heading"))
+    print(color_text("=" * width, "heading"))
 
 
 def get_extension_category(filename):
@@ -151,10 +193,6 @@ def organize_files(directory, scan_result, dry_run=False):
         )
 
         if dry_run:
-            print(
-                f"Would move: {source_path.name} -> "
-                f"{category}\\{destination_path.name}"
-            )
             summary["would_move"] += 1
             summary["by_category"][category] += 1
             continue
@@ -177,10 +215,6 @@ def organize_files(directory, scan_result, dry_run=False):
                     if not destination_path.exists():
                         raise
 
-            print(
-                f"Moved: {source_path.name} -> "
-                f"{category}\\{destination_path.name}"
-            )
             summary["moved"] += 1
             summary["by_category"][category] += 1
         except PermissionError as error:
@@ -205,35 +239,39 @@ def organize_files(directory, scan_result, dry_run=False):
 
 
 def display_summary(summary):
-    """Display a clear count of files organized and any errors."""
-    print("\n" + "=" * 48)
-    print("FILE ORGANIZER SUMMARY")
-    print("=" * 48)
-    print(f"Selected mode: {'DRY RUN' if summary['dry_run'] else 'ORGANIZE'}")
-    print(f"Total files scanned: {summary['scanned']}")
-    if summary["dry_run"]:
-        print(f"Files that would be moved: {summary['would_move']}")
-        print("Files successfully moved: 0 (dry run)")
-    else:
-        print(f"Files successfully moved: {summary['moved']}")
-    print(f"Files skipped: {summary['skipped']}")
-    print(f"Errors: {len(summary['errors'])}")
-    print(f"Category folders created: {summary['folders_created']}")
-    print("-" * 48)
+    """Display category totals and a compact execution report."""
+    print_heading("ORGANIZATION SUMMARY", width=56)
 
     if summary["dry_run"]:
-        print("Files by category (planned):")
+        print(color_text("Dry run complete - no files were changed.", "warning"))
     else:
-        print("Files moved by category:")
+        print(color_text("Organization complete.", "success"))
+
+    print("\nFILES BY CATEGORY")
     for category in CATEGORY_FOLDERS:
-        print(f"  {category:<12} {summary['by_category'][category]}")
+        print(f"  {category:<12} {summary['by_category'][category]:>5}")
+
+    print("\nEXECUTION STATISTICS")
+    print(f"  {'Total files scanned':<27} {summary['scanned']:>5}")
+    if summary["dry_run"]:
+        print(f"  {'Successfully moved':<27} {'0 (dry run)':>5}")
+        print(f"  {'Files that would be moved':<27} {summary['would_move']:>5}")
+    else:
+        print(f"  {'Successfully moved':<27} {summary['moved']:>5}")
+    print(f"  {'Skipped files':<27} {summary['skipped']:>5}")
+    error_count = len(summary["errors"])
+    error_color = "error" if error_count else "success"
+    print(
+        f"  {'Errors':<27} "
+        f"{color_text(str(error_count).rjust(5), error_color)}"
+    )
+    print(f"  {'Category folders created':<27} {summary['folders_created']:>5}")
 
     if summary["errors"]:
-        print("-" * 48)
-        print("Details:")
+        print("\n" + color_text("ERROR DETAILS", "error"))
         for error in summary["errors"]:
-            print(f"  - {error}")
-    print("=" * 48)
+            print(f"  {color_text('-', 'error')} {error}")
+    print(color_text("-" * 56, "heading"))
 
 
 def get_confirmation(prompt):
@@ -250,70 +288,73 @@ def get_confirmation(prompt):
 
 def main():
     """Ask which one directory to organize, then preview and process it."""
-    print("=" * 56)
-    print("AUTOMATED FILE ORGANIZER".center(56))
-    print("=" * 56)
+    print_heading("FILE ORGANIZER")
+    print(color_text("AUTOMATED FILE MANAGEMENT UTILITY".center(64), "heading"))
     directory_text = input("Enter the directory path to organize: ").strip()
     if not directory_text:
-        print("No directory path entered. Nothing was changed.")
+        print(color_text("No directory path entered. Nothing was changed.", "warning"))
         return
 
     try:
         directory = Path(directory_text).expanduser().resolve()
         if not directory.is_dir():
-            print(f"That directory does not exist: {directory}")
+            print(color_text(f"Directory not found: {directory}", "error"))
             return
     except OSError as error:
-        print(f"Could not access that directory: {error}")
+        print(color_text(f"Could not access that directory: {error}", "error"))
         return
 
-    print(f"\nSelected directory: {directory}")
-    print("Only files directly inside this directory will be considered.")
-    print("Subdirectories will not be scanned. No files will be deleted.")
+    print("\nSelected directory")
+    print(f"  {directory}")
+    print("Only direct files are considered; subdirectories are left untouched.")
 
+    print(color_text("\nScanning directory...", "heading"))
     scan_result = scan_directory(directory)
-    print(f"\nFiles found: {scan_result['scanned']}")
+    print(
+        color_text(
+            f"Scan complete. {scan_result['scanned']} file(s) found.",
+            "success",
+        )
+    )
     if scan_result["skipped"]:
         print(
-            "Organizer script files skipped: "
-            f"{scan_result['skipped']}"
+            color_text(
+                f"Organizer script files skipped: {scan_result['skipped']}",
+                "warning",
+            )
         )
 
     if not scan_result["files"]:
-        print("No files are available to organize.")
+        print(color_text("No files are available to organize.", "warning"))
         summary = organize_files(directory, scan_result, dry_run=True)
         display_summary(summary)
         return
 
-    print("\nPlanned file categories:")
-    for item in scan_result["files"]:
-        print(
-            f"  {item['path'].name} -> "
-            f"{item['category']}\\{item['path'].name}"
-        )
-
-    print("\nChoose how to proceed:")
-    print("1. Dry run (show planned moves only)")
+    print("\n1. Dry run - preview category totals only")
     print("2. Organize files")
     print("3. Cancel")
     while True:
         choice = input("Select an option (1-3): ").strip()
         if choice in {"1", "2", "3"}:
             break
-        print("Please enter 1, 2, or 3.")
+        print(color_text("Please enter 1, 2, or 3.", "warning"))
 
     if choice == "1":
+        print(color_text("\nPreparing dry-run summary...", "heading"))
         summary = organize_files(directory, scan_result, dry_run=True)
     elif choice == "2":
-        confirmed = get_confirmation(
-            f"Move these files into category folders in {directory}? (y/n): "
+        print(
+            "\nFiles will be sorted into category folders in the selected "
+            "directory. No files will be deleted."
         )
+        confirmed = get_confirmation("Continue? (y/n): ")
         if not confirmed:
-            print("Cancelled. No files were moved.")
+            print(color_text("Cancelled. No files were moved.", "warning"))
             return
+        print(color_text("\nOrganizing files...", "heading"))
         summary = organize_files(directory, scan_result)
     else:
-        print("Cancelled. No files were moved.")
+        print(color_text("Cancelled. No files were moved.", "warning"))
         return
 
     display_summary(summary)
