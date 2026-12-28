@@ -336,7 +336,19 @@ def generate_travel_advice(day):
     elif rain_probability >= 30:
         advice.append("Be prepared for possible rain.")
     else:
-        advice.append("Rain is unlikely.")
+        if maximum_temperature is not None and maximum_temperature > 35:
+            advice.append("Hot, mostly dry weather is expected.")
+        elif (
+            maximum_temperature is not None
+            and maximum_temperature <= 35
+            and minimum_temperature is not None
+            and minimum_temperature >= 15
+        ):
+            advice.append("Mostly normal weather is expected, with little chance of rain.")
+        elif minimum_temperature is not None and minimum_temperature < 15:
+            advice.append("Cool weather is expected, with little chance of rain.")
+        else:
+            advice.append("Rain is unlikely.")
 
     if maximum_temperature is not None and maximum_temperature > 35:
         advice.append(
