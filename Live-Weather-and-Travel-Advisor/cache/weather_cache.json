@@ -158,5 +158,37 @@
       }
     ],
     "retrieved_at": "2026-12-28T09:00:56.079096+00:00"
+  },
+  "france": {
+    "location": {
+      "name": "France",
+      "country": "France",
+      "latitude": 46.0,
+      "longitude": 2.0
+    },
+    "forecast": [
+      {
+        "date": "2026-12-28",
+        "temperature_max": 7.7,
+        "temperature_min": 6.4,
+        "precipitation_probability": 23,
+        "weather_code": 61
+      },
+      {
+        "date": "2026-12-29",
+        "temperature_max": 7.3,
+        "temperature_min": 4.3,
+        "precipitation_probability": 15,
+        "weather_code": 61
+      },
+      {
+        "date": "2026-12-30",
+        "temperature_max": 7.5,
+        "temperature_min": 0.7,
+        "precipitation_probability": 93,
+        "weather_code": 61
+      }
+    ],
+    "retrieved_at": "2026-12-28T09:04:00.073340+00:00"
   }
 }
