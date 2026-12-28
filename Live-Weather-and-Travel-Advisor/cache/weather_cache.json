@@ -1,0 +1,162 @@
+{
+  "ernakulam": {
+    "location": {
+      "name": "Ern\u0101kulam",
+      "country": "India",
+      "latitude": 9.96714,
+      "longitude": 76.29036
+    },
+    "forecast": [
+      {
+        "date": "2026-12-28",
+        "temperature_max": 32.9,
+        "temperature_min": 26.2,
+        "precipitation_probability": 2,
+        "weather_code": 0
+      },
+      {
+        "date": "2026-12-29",
+        "temperature_max": 32.8,
+        "temperature_min": 26.3,
+        "precipitation_probability": 39,
+        "weather_code": 55
+      },
+      {
+        "date": "2026-12-30",
+        "temperature_max": 32.2,
+        "temperature_min": 24.1,
+        "precipitation_probability": 53,
+        "weather_code": 81
+      }
+    ],
+    "retrieved_at": "2026-12-28T08:58:22.011427+00:00"
+  },
+  "bellari": {
+    "location": {
+      "name": "Bellaria",
+      "country": "Italy",
+      "latitude": 44.75735,
+      "longitude": 8.75612
+    },
+    "forecast": [
+      {
+        "date": "2026-12-28",
+        "temperature_max": 8.2,
+        "temperature_min": 0.9,
+        "precipitation_probability": 0,
+        "weather_code": 51
+      },
+      {
+        "date": "2026-12-29",
+        "temperature_max": 3.6,
+        "temperature_min": 0.5,
+        "precipitation_probability": 0,
+        "weather_code": 45
+      },
+      {
+        "date": "2026-12-30",
+        "temperature_max": 3.0,
+        "temperature_min": 2.1,
+        "precipitation_probability": 6,
+        "weather_code": 61
+      }
+    ],
+    "retrieved_at": "2026-12-28T08:58:59.014260+00:00"
+  },
+  "delhi": {
+    "location": {
+      "name": "Delhi",
+      "country": "India",
+      "latitude": 28.65195,
+      "longitude": 77.23149
+    },
+    "forecast": [
+      {
+        "date": "2026-12-28",
+        "temperature_max": 19.1,
+        "temperature_min": 12.7,
+        "precipitation_probability": 100,
+        "weather_code": 80
+      },
+      {
+        "date": "2026-12-29",
+        "temperature_max": 17.0,
+        "temperature_min": 8.7,
+        "precipitation_probability": 16,
+        "weather_code": 3
+      },
+      {
+        "date": "2026-12-30",
+        "temperature_max": 16.7,
+        "temperature_min": 6.4,
+        "precipitation_probability": 0,
+        "weather_code": 3
+      }
+    ],
+    "retrieved_at": "2026-12-28T08:59:16.761017+00:00"
+  },
+  "chennai": {
+    "location": {
+      "name": "Chennai",
+      "country": "India",
+      "latitude": 13.08784,
+      "longitude": 80.27847
+    },
+    "forecast": [
+      {
+        "date": "2026-12-28",
+        "temperature_max": 30.3,
+        "temperature_min": 25.1,
+        "precipitation_probability": 47,
+        "weather_code": 2
+      },
+      {
+        "date": "2026-12-29",
+        "temperature_max": 29.1,
+        "temperature_min": 24.0,
+        "precipitation_probability": 80,
+        "weather_code": 80
+      },
+      {
+        "date": "2026-12-30",
+        "temperature_max": 28.5,
+        "temperature_min": 24.2,
+        "precipitation_probability": 66,
+        "weather_code": 53
+      }
+    ],
+    "retrieved_at": "2026-12-28T09:00:32.715147+00:00"
+  },
+  "jaipur": {
+    "location": {
+      "name": "Jaipur",
+      "country": "India",
+      "latitude": 26.91962,
+      "longitude": 75.78781
+    },
+    "forecast": [
+      {
+        "date": "2026-12-28",
+        "temperature_max": 21.4,
+        "temperature_min": 13.4,
+        "precipitation_probability": 12,
+        "weather_code": 3
+      },
+      {
+        "date": "2026-12-29",
+        "temperature_max": 18.4,
+        "temperature_min": 8.5,
+        "precipitation_probability": 0,
+        "weather_code": 0
+      },
+      {
+        "date": "2026-12-30",
+        "temperature_max": 18.2,
+        "temperature_min": 6.3,
+        "precipitation_probability": 0,
+        "weather_code": 3
+      }
+    ],
+    "retrieved_at": "2026-12-28T09:00:56.079096+00:00"
+  }
+}
